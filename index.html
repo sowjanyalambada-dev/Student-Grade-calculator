@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grade Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>Student Grade Calculator</h1>
+        <p>Manage student marks and analyze class performance</p>
+    </header>
+
+    <main>
+
+        <!-- Dashboard -->
+        <section class="dashboard">
+            <div class="dashboard-card">
+                <h3>Total Students</h3>
+                <p id="totalStudents">0</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Class Average</h3>
+                <p id="classAverage">0</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Passed Students</h3>
+                <p id="passedStudents">0</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Failed Students</h3>
+                <p id="failedStudents">0</p>
+            </div>
+        </section>
+
+        <!-- Student Form -->
+        <section class="section">
+            <h2>Add Student Details</h2>
+
+            <form id="studentForm">
+
+                <div class="form-grid">
+                    <div>
+                        <label>Roll Number</label>
+                        <input type="text" id="rollNo" required>
+                    </div>
+
+                    <div>
+                        <label>Student Name</label>
+                        <input type="text" id="studentName" required>
+                    </div>
+
+                    <div>
+                        <label>Attendance (%)</label>
+                        <input type="number" id="attendance"
+                               min="0" max="100" required>
+                    </div>
+                </div>
+
+                <h3>Enter Subject Marks (Out of 100)</h3>
+
+                <div class="form-grid">
+                    <div>
+                        <label>Python</label>
+                        <input type="number" id="python"
+                               min="0" max="100" required>
+                    </div>
+
+                    <div>
+                        <label>Mathematics</label>
+                        <input type="number" id="maths"
+                               min="0" max="100" required>
+                    </div>
+
+                    <div>
+                        <label>English</label>
+                        <input type="number" id="english"
+                               min="0" max="100" required>
+                    </div>
+
+                    <div>
+                        <label>Physics</label>
+                        <input type="number" id="physics"
+                               min="0" max="100" required>
+                    </div>
+
+                    <div>
+                        <label>Data Analytics</label>
+                        <input type="number" id="dataAnalytics"
+                               min="0" max="100" required>
+                    </div>
+                </div>
+
+                <button type="submit">Calculate Result</button>
+
+            </form>
+        </section>
+
+        <!-- Individual Result -->
+        <section class="section">
+            <h2>Student Result</h2>
+            <div id="studentResult">
+                <p>Add a student to see the result.</p>
+            </div>
+        </section>
+
+        <!-- All Students -->
+        <section class="section">
+            <h2>All Students Records</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Name</th>
+                            <th>Total</th>
+                            <th>Average</th>
+                            <th>Grade</th>
+                            <th>Result</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTable">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Topper -->
+        <section class="section">
+            <h2>Class Topper</h2>
+            <div id="topper">
+                No student records yet.
+            </div>
+        </section>
+
+        <!-- Subject Analysis -->
+        <section class="section">
+            <h2>Subject Performance Analysis</h2>
+            <div id="subjectAnalysis">
+                Add students to see subject analysis.
+            </div>
+        </section>
+
+        <!-- Performance Categories -->
+        <section class="section">
+            <h2>Student Performance Categories</h2>
+            <div id="performanceAnalysis">
+                Add students to see performance categories.
+            </div>
+        </section>
+
+        <!-- Study Recommendations -->
+        <section class="section">
+            <h2>Study Time Recommendations</h2>
+            <div id="studyRecommendation">
+                Add students to see study recommendations.
+            </div>
+        </section>
+
+        <!-- Graphs -->
+        <section class="section">
+            <h2>Class Performance Graphs</h2>
+
+            <div class="chart-container">
+                <h3>1. Subject Average Marks</h3>
+                <canvas id="subjectChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>2. Pass and Fail Students</h3>
+                <canvas id="resultChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h3>3. Student Average Comparison</h3>
+                <canvas id="studentChart"></canvas>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Student Grade Calculator | Mini Project</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
