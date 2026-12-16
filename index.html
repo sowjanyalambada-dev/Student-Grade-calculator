@@ -6,194 +6,185 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Grade Calculator</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-
 <body>
 
-    <header>
-        <h1>Student Grade Calculator</h1>
-        <p>Manage student marks and analyze class performance</p>
-    </header>
+    <div class="sidebar">
+        <h2>GradePro</h2>
 
-    <main>
+        <p>MAIN MENU</p>
 
-        <!-- Dashboard -->
-        <section class="dashboard">
-            <div class="dashboard-card">
-                <h3>Total Students</h3>
-                <p id="totalStudents">0</p>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#students">Students</a>
+        <a href="#analysis">Performance</a>
+        <a href="#leaderboard">Leaderboard</a>
+
+        <small>Student Management System</small>
+    </div>
+
+    <div class="main">
+
+        <header>
+            <div>
+                <h1>Student Dashboard</h1>
+                <p>Manage student marks and performance</p>
             </div>
 
-            <div class="dashboard-card">
-                <h3>Class Average</h3>
-                <p id="classAverage">0</p>
+            <button onclick="openForm()">Add Student</button>
+        </header>
+
+        <section id="dashboard" class="stats">
+
+            <div class="card">
+                <p>Total Students</p>
+                <h2 id="totalStudents">0</h2>
             </div>
 
-            <div class="dashboard-card">
-                <h3>Passed Students</h3>
-                <p id="passedStudents">0</p>
+            <div class="card">
+                <p>Class Average</p>
+                <h2 id="classAverage">0%</h2>
             </div>
 
-            <div class="dashboard-card">
-                <h3>Failed Students</h3>
-                <p id="failedStudents">0</p>
+            <div class="card">
+                <p>Pass Percentage</p>
+                <h2 id="passPercentage">0%</h2>
             </div>
+
+            <div class="card">
+                <p>Class Topper</p>
+                <h2 id="topperName">-</h2>
+            </div>
+
         </section>
 
-        <!-- Student Form -->
-        <section class="section">
-            <h2>Add Student Details</h2>
+        <section id="students" class="section">
 
-            <form id="studentForm">
+            <h2>Student Records</h2>
+            <p>View and manage student details</p>
 
-                <div class="form-grid">
-                    <div>
-                        <label>Roll Number</label>
-                        <input type="text" id="rollNo" required>
-                    </div>
+            <div class="filters">
+                <input type="text" id="searchInput"
+                    placeholder="Search student..."
+                    oninput="displayStudents()">
 
-                    <div>
-                        <label>Student Name</label>
-                        <input type="text" id="studentName" required>
-                    </div>
-
-                    <div>
-                        <label>Attendance (%)</label>
-                        <input type="number" id="attendance"
-                               min="0" max="100" required>
-                    </div>
-                </div>
-
-                <h3>Enter Subject Marks (Out of 100)</h3>
-
-                <div class="form-grid">
-                    <div>
-                        <label>Python</label>
-                        <input type="number" id="python"
-                               min="0" max="100" required>
-                    </div>
-
-                    <div>
-                        <label>Mathematics</label>
-                        <input type="number" id="maths"
-                               min="0" max="100" required>
-                    </div>
-
-                    <div>
-                        <label>English</label>
-                        <input type="number" id="english"
-                               min="0" max="100" required>
-                    </div>
-
-                    <div>
-                        <label>Physics</label>
-                        <input type="number" id="physics"
-                               min="0" max="100" required>
-                    </div>
-
-                    <div>
-                        <label>Data Analytics</label>
-                        <input type="number" id="dataAnalytics"
-                               min="0" max="100" required>
-                    </div>
-                </div>
-
-                <button type="submit">Calculate Result</button>
-
-            </form>
-        </section>
-
-        <!-- Individual Result -->
-        <section class="section">
-            <h2>Student Result</h2>
-            <div id="studentResult">
-                <p>Add a student to see the result.</p>
+                <select id="gradeFilter" onchange="displayStudents()">
+                    <option value="All">All Grades</option>
+                    <option value="A+">A+</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="F">F</option>
+                </select>
             </div>
-        </section>
 
-        <!-- All Students -->
-        <section class="section">
-            <h2>All Students Records</h2>
-
-            <div class="table-container">
+            <div class="table-box">
                 <table>
                     <thead>
                         <tr>
-                            <th>Roll No</th>
                             <th>Name</th>
+                            <th>Maths</th>
+                            <th>Science</th>
+                            <th>English</th>
+                            <th>Computer</th>
                             <th>Total</th>
-                            <th>Average</th>
+                            <th>Percentage</th>
                             <th>Grade</th>
-                            <th>Result</th>
-                            <th>Action</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
 
-                    <tbody id="studentTable">
-                    </tbody>
+                    <tbody id="studentTable"></tbody>
                 </table>
             </div>
+
+            <p id="emptyMessage">No students found.</p>
+
         </section>
 
-        <!-- Topper -->
-        <section class="section">
-            <h2>Class Topper</h2>
-            <div id="topper">
-                No student records yet.
+        <section id="analysis" class="section">
+
+            <h2>Performance Analysis</h2>
+            <p>Check the performance of your class</p>
+
+            <div class="charts">
+
+                <div class="chart-card">
+                    <h3>Subject-wise Average</h3>
+                    <canvas id="subjectChart"></canvas>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Grade Distribution</h3>
+                    <canvas id="gradeChart"></canvas>
+                </div>
+
             </div>
+
+            <div class="charts">
+
+                <div class="chart-card">
+                    <h3>Subject Analysis</h3>
+                    <div id="subjectAnalysis"></div>
+                </div>
+
+                <div class="chart-card">
+                    <h3>Study Recommendations</h3>
+                    <div id="studyRecommendations"></div>
+                </div>
+
+            </div>
+
         </section>
 
-        <!-- Subject Analysis -->
-        <section class="section">
-            <h2>Subject Performance Analysis</h2>
-            <div id="subjectAnalysis">
-                Add students to see subject analysis.
-            </div>
+        <section id="leaderboard" class="section">
+
+            <h2>Student Leaderboard</h2>
+            <p>Top students in the class</p>
+
+            <div id="leaderboardList"></div>
+
         </section>
 
-        <!-- Performance Categories -->
-        <section class="section">
-            <h2>Student Performance Categories</h2>
-            <div id="performanceAnalysis">
-                Add students to see performance categories.
-            </div>
-        </section>
+    </div>
 
-        <!-- Study Recommendations -->
-        <section class="section">
-            <h2>Study Time Recommendations</h2>
-            <div id="studyRecommendation">
-                Add students to see study recommendations.
-            </div>
-        </section>
+    <div class="modal" id="studentModal">
 
-        <!-- Graphs -->
-        <section class="section">
-            <h2>Class Performance Graphs</h2>
+        <div class="modal-content">
 
-            <div class="chart-container">
-                <h3>1. Subject Average Marks</h3>
-                <canvas id="subjectChart"></canvas>
-            </div>
+            <span class="close" onclick="closeForm()">×</span>
 
-            <div class="chart-container">
-                <h3>2. Pass and Fail Students</h3>
-                <canvas id="resultChart"></canvas>
-            </div>
+            <h2 id="formTitle">Add Student</h2>
 
-            <div class="chart-container">
-                <h3>3. Student Average Comparison</h3>
-                <canvas id="studentChart"></canvas>
-            </div>
-        </section>
+            <form id="studentForm">
 
-    </main>
+                <label>Student Name</label>
+                <input type="text" id="studentName" required>
 
-    <footer>
-        <p>Student Grade Calculator | Mini Project</p>
-    </footer>
+                <label>Maths Marks</label>
+                <input type="number" id="maths" min="0" max="100" required>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                <label>Science Marks</label>
+                <input type="number" id="science" min="0" max="100" required>
+
+                <label>English Marks</label>
+                <input type="number" id="english" min="0" max="100" required>
+
+                <label>Computer Marks</label>
+                <input type="number" id="computer" min="0" max="100" required>
+
+                <label>Daily Study Hours</label>
+                <input type="number" id="studyHours" min="0" max="24" step="0.5" required>
+
+                <button type="submit" class="save-btn">Save Student</button>
+
+            </form>
+
+        </div>
+
+    </div>
+
     <script src="script.js"></script>
 
 </body>
