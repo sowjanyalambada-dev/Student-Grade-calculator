@@ -1,256 +1,202 @@
-
 import csv
 
-subjects = ("Python", "Mathematics", "English", "Physics", "Data Analytics")
 students = {}
+subjects = ["Python", "Maths", "English", "Physics", "Data Analytics"]
 
 
-def calculate_grade(mark):
-    if mark >= 90:
+def load_students():
+    try:
+        with open("student.csv", "r", newline="", encoding="utf-8-sig") as file:
+            reader = csv.DictReader(file)
+
+            for row in reader:
+                roll = row["Roll No"].strip()
+
+                student = {
+                    "name": row["Student Name"].strip(),
+                    "attendance": float(row["Attendance"].replace("%", ""))
+                }
+
+                for subject in subjects:
+                    student[subject] = float(row[subject])
+
+                students[roll] = student
+
+        print(len(students), "students loaded successfully.")
+
+    except FileNotFoundError:
+        print("student.csv file not found.")
+
+    except (KeyError, ValueError):
+        print("Please check the CSV file columns and values.")
+
+
+def get_grade(average):
+    if average >= 90:
         return "A+"
-    elif mark >= 80:
+    elif average >= 80:
         return "A"
-    elif mark >= 70:
+    elif average >= 70:
         return "B"
-    elif mark >= 60:
+    elif average >= 60:
         return "C"
-    elif mark >= 50:
+    elif average >= 50:
         return "D"
+    elif average >= 40:
+        return "E"
     else:
         return "F"
 
 
-def calculate_total(marks):
-    total = 0
-    for subject in subjects:
-        total = total + marks[subject]
-    return total
+def get_result(student):
+    marks = [student[subject] for subject in subjects]
 
+    total = sum(marks)
+    average = total / len(subjects)
 
-def calculate_average(marks):
-    return calculate_total(marks) / len(subjects)
+    passed = all(mark >= 40 for mark in marks) and student["attendance"] >= 75
 
-
-def check_result(student):
-    if student["attendance"] < 75:
-        return "FAIL"
-
-    for subject in subjects:
-        if student["marks"][subject] < 40:
-            return "FAIL"
-
-    return "PASS"
-
-
-def student_performance(average):
-    if average >= 80:
-        return "Good Student"
-    elif average >= 60:
-        return "Average Student"
-    else:
-        return "Poor Student"
-
-
-def study_hours(mark):
-    if mark >= 80:
-        return "1 hour daily"
-    elif mark >= 60:
-        return "2 hours daily"
-    elif mark >= 40:
-        return "3 hours daily"
-    else:
-        return "4 hours daily"
-
-
-def get_roll_number():
-    while True:
-        roll = input("Enter roll number: ").strip()
-
-        if roll == "":
-            print("Roll number cannot be empty.")
-        else:
-            return roll
-
-
-def get_marks(subject):
-    while True:
-        try:
-            mark = float(input("Enter marks in " + subject + " out of 100: "))
-
-            if mark < 0 or mark > 100:
-                print("Marks must be between 0 and 100.")
-            else:
-                return mark
-
-        except ValueError:
-            print("Please enter a valid number.")
-
-
-def get_attendance():
-    while True:
-        try:
-            attendance = float(input("Enter attendance percentage: "))
-
-            if attendance < 0 or attendance > 100:
-                print("Attendance must be between 0 and 100.")
-            else:
-                return attendance
-
-        except ValueError:
-            print("Please enter a valid number.")
+    return {
+        "total": total,
+        "average": average,
+        "grade": get_grade(average),
+        "highest": max(marks),
+        "lowest": min(marks),
+        "status": "Pass" if passed else "Fail"
+    }
 
 
 def add_student():
-    print("\n----- Add Student -----")
+    roll = input("Enter roll number: ").strip()
 
-    roll = get_roll_number()
-
-    if roll in students:
-        print("This roll number already exists.")
+    if not roll or roll in students:
+        print("Invalid or existing roll number.")
         return
 
     name = input("Enter student name: ").strip()
 
-    if name == "":
-        print("Student name cannot be empty.")
+    if not name:
+        print("Name cannot be empty.")
         return
 
-    marks = {}
+    student = {"name": name}
 
     for subject in subjects:
-        marks[subject] = get_marks(subject)
+        while True:
+            try:
+                mark = float(input("Enter " + subject + " marks: "))
 
-    attendance = get_attendance()
+                if 0 <= mark <= 100:
+                    student[subject] = mark
+                    break
 
-    students[roll] = {
-        "name": name,
-        "marks": marks,
-        "attendance": attendance
-    }
+                print("Enter marks between 0 and 100.")
 
+            except ValueError:
+                print("Enter a valid number.")
+
+    while True:
+        try:
+            attendance = float(input("Enter attendance percentage: "))
+
+            if 0 <= attendance <= 100:
+                student["attendance"] = attendance
+                break
+
+            print("Enter attendance between 0 and 100.")
+
+        except ValueError:
+            print("Enter a valid number.")
+
+    students[roll] = student
     print("Student added successfully.")
 
 
-def display_student():
-    print("\n----- Display Student Result -----")
-
-    roll = get_roll_number()
+def display_student_result():
+    roll = input("Enter roll number: ").strip()
 
     if roll not in students:
         print("Student not found.")
         return
 
     student = students[roll]
-    marks = student["marks"]
+    result = get_result(student)
 
-    print("\nRoll Number:", roll)
-    print("Student Name:", student["name"])
-
-    print("\nSubject-wise Results")
+    print("\nStudent Name:", student["name"])
+    print("Roll Number:", roll)
 
     for subject in subjects:
-        mark = marks[subject]
-        grade = calculate_grade(mark)
+        print(subject + ":", student[subject])
 
-        print(subject, ":", mark, "| Grade:", grade)
-
-    total = calculate_total(marks)
-    average = calculate_average(marks)
-    result = check_result(student)
-
-    print("\nTotal Marks:", total, "/ 500")
-    print("Average:", round(average, 2), "%")
     print("Attendance:", student["attendance"], "%")
-    print("Final Result:", result)
-    print("Performance:", student_performance(average))
+    print("Total Marks:", result["total"], "/500")
+    print("Average:", round(result["average"], 2))
+    print("Highest Mark:", result["highest"])
+    print("Lowest Mark:", result["lowest"])
+    print("Grade:", result["grade"])
+    print("Result:", result["status"])
 
 
 def display_all_students():
-    print("\n----- Display All Students -----")
-
-    if len(students) == 0:
+    if not students:
         print("No student records available.")
         return
 
-    print("Roll No\tName\t\tTotal\tAverage\tResult")
+    print("\nRoll No\tName\tAverage\tGrade\tResult")
 
     for roll, student in students.items():
-        total = calculate_total(student["marks"])
-        average = calculate_average(student["marks"])
-        result = check_result(student)
+        result = get_result(student)
 
         print(
-            roll, "\t",
-            student["name"], "\t",
-            total, "\t",
-            round(average, 2), "\t",
-            result
+            roll,
+            student["name"],
+            round(result["average"], 2),
+            result["grade"],
+            result["status"],
+            sep="\t"
         )
 
 
-def class_performance():
-    print("\n----- Class Performance Analysis -----")
-
-    if len(students) == 0:
+def class_performance_analysis():
+    if not students:
         print("No student records available.")
         return
 
-    good = 0
-    average_students = 0
-    poor = 0
-    total_average = 0
+    results = [get_result(student) for student in students.values()]
 
-    for student in students.values():
-        average = calculate_average(student["marks"])
-        total_average = total_average + average
+    averages = [result["average"] for result in results]
 
-        performance = student_performance(average)
-
-        if performance == "Good Student":
-            good = good + 1
-        elif performance == "Average Student":
-            average_students = average_students + 1
-        else:
-            poor = poor + 1
-
-    class_average = total_average / len(students)
+    passed = sum(result["status"] == "Pass" for result in results)
 
     print("Total Students:", len(students))
-    print("Class Average:", round(class_average, 2), "%")
-    print("Good Students:", good)
-    print("Average Students:", average_students)
-    print("Poor Students:", poor)
+    print("Class Average:", round(sum(averages) / len(averages), 2))
+    print("Highest Average:", max(averages))
+    print("Lowest Average:", min(averages))
+    print("Passed Students:", passed)
+    print("Failed Students:", len(students) - passed)
+    print("Pass Percentage:", round(passed / len(students) * 100, 2), "%")
 
 
-def find_topper():
-    print("\n----- Find Class Topper -----")
-
-    if len(students) == 0:
+def find_class_topper():
+    if not students:
         print("No student records available.")
         return
 
-    topper_roll = None
-    highest_average = -1
+    roll, student = max(
+        students.items(),
+        key=lambda item: get_result(item[1])["average"]
+    )
 
-    for roll, student in students.items():
-        average = calculate_average(student["marks"])
+    result = get_result(student)
 
-        if average > highest_average:
-            highest_average = average
-            topper_roll = roll
-
-    topper = students[topper_roll]
-
-    print("Topper Name:", topper["name"])
-    print("Roll Number:", topper_roll)
-    print("Average:", round(highest_average, 2), "%")
-    print("Result:", check_result(topper))
+    print("Class Topper:", student["name"])
+    print("Roll Number:", roll)
+    print("Average:", round(result["average"], 2))
+    print("Grade:", result["grade"])
 
 
 def delete_student():
-    print("\n----- Delete Student -----")
-
-    roll = get_roll_number()
+    roll = input("Enter roll number: ").strip()
 
     if roll in students:
         del students[roll]
@@ -260,475 +206,314 @@ def delete_student():
 
 
 def update_student_marks():
-    print("\n----- Update Student Marks -----")
-
-    roll = get_roll_number()
+    roll = input("Enter roll number: ").strip()
 
     if roll not in students:
         print("Student not found.")
         return
 
-    print("Student Name:", students[roll]["name"])
-
     for subject in subjects:
-        print("\nCurrent", subject, "Marks:", students[roll]["marks"][subject])
+        while True:
+            try:
+                mark = float(input("Enter new " + subject + " marks: "))
 
-        choice = input("Do you want to update these marks? (yes/no): ").lower()
+                if 0 <= mark <= 100:
+                    students[roll][subject] = mark
+                    break
 
-        if choice == "yes":
-            students[roll]["marks"][subject] = get_marks(subject)
+                print("Enter marks between 0 and 100.")
+
+            except ValueError:
+                print("Enter a valid number.")
 
     print("Marks updated successfully.")
 
 
 def student_ranking():
-    print("\n----- Student Ranking -----")
-
-    if len(students) == 0:
+    if not students:
         print("No student records available.")
         return
 
-    ranking = []
+    ranked = sorted(
+        students.items(),
+        key=lambda item: get_result(item[1])["average"],
+        reverse=True
+    )
 
-    for roll, student in students.items():
-        average = calculate_average(student["marks"])
-        ranking.append([roll, student["name"], average])
+    for position, (roll, student) in enumerate(ranked, start=1):
+        result = get_result(student)
 
-    for i in range(len(ranking)):
-        for j in range(i + 1, len(ranking)):
-            if ranking[i][2] < ranking[j][2]:
-                temp = ranking[i]
-                ranking[i] = ranking[j]
-                ranking[j] = temp
-
-    print("\nStudent Rankings")
-
-    position = 1
-
-    for student in ranking:
         print(
             position,
-            "Name:", student[1],
-            "| Roll:", student[0],
-            "| Average:", round(student[2], 2), "%"
+            student["name"],
+            "(" + roll + ")",
+            round(result["average"], 2)
         )
-        position = position + 1
 
 
-def subject_analysis():
-    print("\n----- Subject-Wise Analysis -----")
-
-    if len(students) == 0:
+def subject_wise_analysis():
+    if not students:
         print("No student records available.")
         return
 
     for subject in subjects:
-        total = 0
-        highest = -1
-        lowest = 101
-
-        for student in students.values():
-            mark = student["marks"][subject]
-            total = total + mark
-
-            if mark > highest:
-                highest = mark
-
-            if mark < lowest:
-                lowest = mark
-
-        average = total / len(students)
+        marks = [student[subject] for student in students.values()]
 
         print("\nSubject:", subject)
-        print("Average Marks:", round(average, 2))
-        print("Highest Marks:", highest)
-        print("Lowest Marks:", lowest)
+        print("Average:", round(sum(marks) / len(marks), 2))
+        print("Highest:", max(marks))
+        print("Lowest:", min(marks))
 
 
 def scholarship_eligibility():
-    print("\n----- Scholarship Eligibility -----")
-
-    if len(students) == 0:
-        print("No student records available.")
-        return
-
     found = False
 
     for roll, student in students.items():
-        average = calculate_average(student["marks"])
+        result = get_result(student)
 
-        if average >= 90 and student["attendance"] >= 75 and check_result(student) == "PASS":
-            print(
-                "Eligible:",
-                student["name"],
-                "| Roll Number:",
-                roll,
-                "| Average:",
-                round(average, 2)
-            )
+        if result["average"] >= 85 and student["attendance"] >= 90 and result["status"] == "Pass":
+            print(student["name"], "-", roll, "- Eligible")
             found = True
 
-    if found == False:
-        print("No students are eligible for scholarship.")
+    if not found:
+        print("No students are eligible.")
 
 
 def re_examination_management():
-    print("\n----- Re-Examination Management -----")
-
-    if len(students) == 0:
-        print("No student records available.")
-        return
-
     found = False
 
     for roll, student in students.items():
-        failed_subjects = []
+        failed_subjects = [
+            subject for subject in subjects
+            if student[subject] < 40
+        ]
 
-        for subject in subjects:
-            if student["marks"][subject] < 40:
-                failed_subjects.append(subject)
-
-        if len(failed_subjects) > 0:
+        if failed_subjects:
+            print(student["name"], "-", ", ".join(failed_subjects))
             found = True
-            print("\nStudent Name:", student["name"])
-            print("Roll Number:", roll)
-            print("Failed Subjects:", ", ".join(failed_subjects))
 
-        elif student["attendance"] < 75:
-            found = True
-            print("\nStudent Name:", student["name"])
-            print("Roll Number:", roll)
-            print("Reason: Attendance below 75%")
-
-    if found == False:
+    if not found:
         print("No students require re-examination.")
 
 
 def compare_two_students():
-    print("\n----- Compare Two Students -----")
+    first = input("Enter first roll number: ").strip()
+    second = input("Enter second roll number: ").strip()
 
-    roll1 = input("Enter first student roll number: ").strip()
-    roll2 = input("Enter second student roll number: ").strip()
-
-    if roll1 not in students or roll2 not in students:
-        print("One or both students not found.")
+    if first not in students or second not in students:
+        print("Student not found.")
         return
 
-    student1 = students[roll1]
-    student2 = students[roll2]
+    for roll in [first, second]:
+        student = students[roll]
+        result = get_result(student)
 
-    average1 = calculate_average(student1["marks"])
-    average2 = calculate_average(student2["marks"])
-
-    print("\nFirst Student:", student1["name"])
-    print("Average:", round(average1, 2), "%")
-
-    print("\nSecond Student:", student2["name"])
-    print("Average:", round(average2, 2), "%")
-
-    if average1 > average2:
-        print(student1["name"], "has higher marks.")
-    elif average2 > average1:
-        print(student2["name"], "has higher marks.")
-    else:
-        print("Both students have equal averages.")
+        print("\nName:", student["name"])
+        print("Average:", round(result["average"], 2))
+        print("Grade:", result["grade"])
+        print("Result:", result["status"])
 
 
 def attendance_management():
-    print("\n----- Attendance Management -----")
+    if not students:
+        print("No student records available.")
+        return
 
-    roll = get_roll_number()
+    for roll, student in students.items():
+        print(student["name"], "-", student["attendance"], "%")
+
+    roll = input("Enter roll number to update attendance: ").strip()
 
     if roll not in students:
         print("Student not found.")
         return
 
-    print("Student Name:", students[roll]["name"])
-    print("Current Attendance:", students[roll]["attendance"], "%")
+    while True:
+        try:
+            attendance = float(input("Enter new attendance: "))
 
-    choice = input("Do you want to update attendance? (yes/no): ").lower()
+            if 0 <= attendance <= 100:
+                students[roll]["attendance"] = attendance
+                print("Attendance updated successfully.")
+                break
 
-    if choice == "yes":
-        students[roll]["attendance"] = get_attendance()
-        print("Attendance updated successfully.")
+            print("Enter a value between 0 and 100.")
+
+        except ValueError:
+            print("Enter a valid number.")
 
 
-def export_results_to_csv():
-    print("\n----- Export Results to CSV -----")
-
-    if len(students) == 0:
+def export_results():
+    if not students:
         print("No student records available.")
         return
 
-    try:
-        with open("student_results.csv", "w", newline="") as file:
-            writer = csv.writer(file)
+    with open("student_results.csv", "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
 
-            header = ["Roll Number", "Name"]
+        writer.writerow([
+            "Roll No", "Student Name", "Attendance",
+            *subjects, "Total", "Average", "Grade", "Result"
+        ])
 
-            for subject in subjects:
-                header.append(subject)
+        for roll, student in students.items():
+            result = get_result(student)
 
-            header.extend(["Total", "Average", "Attendance", "Result"])
+            writer.writerow([
+                roll,
+                student["name"],
+                student["attendance"],
+                *[student[subject] for subject in subjects],
+                result["total"],
+                round(result["average"], 2),
+                result["grade"],
+                result["status"]
+            ])
 
-            writer.writerow(header)
-
-            for roll, student in students.items():
-                row = [roll, student["name"]]
-
-                for subject in subjects:
-                    row.append(student["marks"][subject])
-
-                total = calculate_total(student["marks"])
-                average = calculate_average(student["marks"])
-                result = check_result(student)
-
-                row.extend([
-                    total,
-                    round(average, 2),
-                    student["attendance"],
-                    result
-                ])
-
-                writer.writerow(row)
-
-        print("Results exported successfully.")
-        print("File name: student_results.csv")
-
-    except OSError:
-        print("Unable to create the CSV file.")
+    print("Results exported successfully.")
 
 
 def search_student():
-    print("\n----- Search Student -----")
+    roll = input("Enter roll number: ").strip()
 
-    search_name = input("Enter student name to search: ").strip().lower()
+    if roll in students:
+        student = students[roll]
+        result = get_result(student)
 
-    if search_name == "":
-        print("Please enter a student name.")
-        return
-
-    found = False
-
-    for roll, student in students.items():
-        if search_name in student["name"].lower():
-            average = calculate_average(student["marks"])
-
-            print("\nStudent Found")
-            print("Name:", student["name"])
-            print("Roll Number:", roll)
-            print("Average:", round(average, 2), "%")
-            print("Result:", check_result(student))
-
-            found = True
-
-    if found == False:
+        print("Name:", student["name"])
+        print("Average:", round(result["average"], 2))
+        print("Result:", result["status"])
+    else:
         print("Student not found.")
 
 
 def grade_distribution():
-    print("\n----- Grade Distribution -----")
-
-    if len(students) == 0:
+    if not students:
         print("No student records available.")
         return
 
-    grades = {
-        "A+": 0,
-        "A": 0,
-        "B": 0,
-        "C": 0,
-        "D": 0,
-        "F": 0
-    }
+    grades = {}
 
     for student in students.values():
-        average = calculate_average(student["marks"])
-        grade = calculate_grade(average)
-        grades[grade] = grades[grade] + 1
+        grade = get_result(student)["grade"]
+        grades[grade] = grades.get(grade, 0) + 1
 
-    for grade, count in grades.items():
-        print(grade, ":", count, "students")
+    for grade in ["A+", "A", "B", "C", "D", "E", "F"]:
+        print(grade, ":", grades.get(grade, 0))
 
 
 def pass_percentage():
-    print("\n----- Pass Percentage -----")
-
-    if len(students) == 0:
+    if not students:
         print("No student records available.")
         return
 
-    passed = 0
-    failed = 0
+    passed = sum(
+        get_result(student)["status"] == "Pass"
+        for student in students.values()
+    )
 
-    for student in students.values():
-        if check_result(student) == "PASS":
-            passed = passed + 1
-        else:
-            failed = failed + 1
-
-    total = len(students)
-    percentage = (passed / total) * 100
-
-    print("Total Students:", total)
-    print("Passed Students:", passed)
-    print("Failed Students:", failed)
-    print("Pass Percentage:", round(percentage, 2), "%")
+    print("Pass Percentage:", round(passed / len(students) * 100, 2), "%")
 
 
 def attendance_shortage_report():
-    print("\n----- Attendance Shortage Report -----")
-
-    if len(students) == 0:
-        print("No student records available.")
-        return
-
     found = False
 
     for roll, student in students.items():
         if student["attendance"] < 75:
-            print("\nName:", student["name"])
-            print("Roll Number:", roll)
-            print("Attendance:", student["attendance"], "%")
-            print("Required Attendance: 75%")
-
-            shortage = 75 - student["attendance"]
-            print("Attendance Shortage:", round(shortage, 2), "%")
-
+            print(student["name"], "-", student["attendance"], "%")
             found = True
 
-    if found == False:
-        print("No students have attendance shortage.")
+    if not found:
+        print("No attendance shortage found.")
 
 
 def generate_student_report():
-    print("\n----- Generate Student Report -----")
-
-    roll = get_roll_number()
+    roll = input("Enter roll number: ").strip()
 
     if roll not in students:
         print("Student not found.")
         return
 
     student = students[roll]
-    marks = student["marks"]
+    result = get_result(student)
 
-    print("\n========== STUDENT REPORT ==========")
+    print("\nSTUDENT REPORT")
     print("Name:", student["name"])
     print("Roll Number:", roll)
-    print("------------------------------------")
 
     for subject in subjects:
-        mark = marks[subject]
-        grade = calculate_grade(mark)
+        print(subject + ":", student[subject])
 
-        print(subject, ":", mark, "| Grade:", grade)
-        print("Recommended Study:", study_hours(mark))
-
-    total = calculate_total(marks)
-    average = calculate_average(marks)
-    result = check_result(student)
-
-    print("------------------------------------")
-    print("Total Marks:", total, "/ 500")
-    print("Average:", round(average, 2), "%")
-    print("Overall Grade:", calculate_grade(average))
     print("Attendance:", student["attendance"], "%")
-    print("Final Result:", result)
-    print("Performance:", student_performance(average))
-    print("====================================")
+    print("Total:", result["total"], "/500")
+    print("Average:", round(result["average"], 2))
+    print("Grade:", result["grade"])
+    print("Result:", result["status"])
 
 
-def main_menu():
+def show_menu():
+    print("\nSTUDENT GRADE CALCULATOR")
+    print("1. Add Student")
+    print("2. Display Student Result")
+    print("3. Display All Students")
+    print("4. Class Performance Analysis")
+    print("5. Find Class Topper")
+    print("6. Delete Student")
+    print("7. Update Student Marks")
+    print("8. Student Ranking")
+    print("9. Subject-Wise Analysis")
+    print("10. Scholarship Eligibility")
+    print("11. Re-Examination Management")
+    print("12. Compare Two Students")
+    print("13. Attendance Management")
+    print("14. Export Results to CSV")
+    print("15. Search Student")
+    print("16. Grade Distribution")
+    print("17. Pass Percentage")
+    print("18. Attendance Shortage Report")
+    print("19. Generate Student Report")
+    print("20. Exit")
+
+
+def main():
+    load_students()
+
+    actions = {
+        1: add_student,
+        2: display_student_result,
+        3: display_all_students,
+        4: class_performance_analysis,
+        5: find_class_topper,
+        6: delete_student,
+        7: update_student_marks,
+        8: student_ranking,
+        9: subject_wise_analysis,
+        10: scholarship_eligibility,
+        11: re_examination_management,
+        12: compare_two_students,
+        13: attendance_management,
+        14: export_results,
+        15: search_student,
+        16: grade_distribution,
+        17: pass_percentage,
+        18: attendance_shortage_report,
+        19: generate_student_report
+    }
+
     while True:
-        print("\n========== STUDENT GRADE MANAGEMENT SYSTEM ==========")
+        show_menu()
 
-        print("1. Add Student")
-        print("2. Display Student Result")
-        print("3. Display All Students")
-        print("4. Class Performance Analysis")
-        print("5. Find Class Topper")
-        print("6. Delete Student")
-        print("7. Update Student Marks")
-        print("8. Student Ranking")
-        print("9. Subject-Wise Analysis")
-        print("10. Scholarship Eligibility")
-        print("11. Re-Examination Management")
-        print("12. Compare Two Students")
-        print("13. Attendance Management")
-        print("14. Export Results to CSV")
-        print("15. Search Student")
-        print("16. Grade Distribution")
-        print("17. Pass Percentage")
-        print("18. Attendance Shortage Report")
-        print("19. Generate Student Report")
-        print("20. Exit")
+        choice = input("Enter your choice: ").strip()
 
-        choice = input("\nEnter your choice (1-20): ").strip()
-
-        if choice == "1":
-            add_student()
-
-        elif choice == "2":
-            display_student()
-
-        elif choice == "3":
-            display_all_students()
-
-        elif choice == "4":
-            class_performance()
-
-        elif choice == "5":
-            find_topper()
-
-        elif choice == "6":
-            delete_student()
-
-        elif choice == "7":
-            update_student_marks()
-
-        elif choice == "8":
-            student_ranking()
-
-        elif choice == "9":
-            subject_analysis()
-
-        elif choice == "10":
-            scholarship_eligibility()
-
-        elif choice == "11":
-            re_examination_management()
-
-        elif choice == "12":
-            compare_two_students()
-
-        elif choice == "13":
-            attendance_management()
-
-        elif choice == "14":
-            export_results_to_csv()
-
-        elif choice == "15":
-            search_student()
-
-        elif choice == "16":
-            grade_distribution()
-
-        elif choice == "17":
-            pass_percentage()
-
-        elif choice == "18":
-            attendance_shortage_report()
-
-        elif choice == "19":
-            generate_student_report()
-
-        elif choice == "20":
-            print("Thank you for using Student Grade Management System!")
+        if choice == "20":
+            print("Thank you for using Student Grade Calculator.")
             break
 
+        if choice.isdigit() and int(choice) in actions:
+            actions[int(choice)]()
         else:
-            print("Invalid choice. Please enter a number from 1 to 20.")
+            print("Please enter a valid option.")
 
 
-main_menu()
+if __name__ == "__main__":
+    main()

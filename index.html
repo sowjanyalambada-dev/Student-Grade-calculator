@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,184 +5,167 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Grade Calculator</title>
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-    <div class="sidebar">
-        <h2>GradePro</h2>
-
-        <p>MAIN MENU</p>
-
-        <a href="#dashboard">Dashboard</a>
-        <a href="#students">Students</a>
-        <a href="#analysis">Performance</a>
-        <a href="#leaderboard">Leaderboard</a>
-
-        <small>Student Management System</small>
-    </div>
-
-    <div class="main">
-
-        <header>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark">SG</div>
             <div>
-                <h1>Student Dashboard</h1>
-                <p>Manage student marks and performance</p>
+                <h1>Student Grade Calculator</h1>
+                <p>Student Performance Dashboard</p>
             </div>
-
-            <button onclick="openForm()">Add Student</button>
-        </header>
-
-        <section id="dashboard" class="stats">
-
-            <div class="card">
-                <p>Total Students</p>
-                <h2 id="totalStudents">0</h2>
-            </div>
-
-            <div class="card">
-                <p>Class Average</p>
-                <h2 id="classAverage">0%</h2>
-            </div>
-
-            <div class="card">
-                <p>Pass Percentage</p>
-                <h2 id="passPercentage">0%</h2>
-            </div>
-
-            <div class="card">
-                <p>Class Topper</p>
-                <h2 id="topperName">-</h2>
-            </div>
-
-        </section>
-
-        <section id="students" class="section">
-
-            <h2>Student Records</h2>
-            <p>View and manage student details</p>
-
-            <div class="filters">
-                <input type="text" id="searchInput"
-                    placeholder="Search student..."
-                    oninput="displayStudents()">
-
-                <select id="gradeFilter" onchange="displayStudents()">
-                    <option value="All">All Grades</option>
-                    <option value="A+">A+</option>
-                    <option value="A">A</option>
-                    <option value="B">B</option>
-                    <option value="C">C</option>
-                    <option value="D">D</option>
-                    <option value="F">F</option>
-                </select>
-            </div>
-
-            <div class="table-box">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Name</th>
-                            <th>Maths</th>
-                            <th>Science</th>
-                            <th>English</th>
-                            <th>Computer</th>
-                            <th>Total</th>
-                            <th>Percentage</th>
-                            <th>Grade</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="studentTable"></tbody>
-                </table>
-            </div>
-
-            <p id="emptyMessage">No students found.</p>
-
-        </section>
-
-        <section id="analysis" class="section">
-
-            <h2>Performance Analysis</h2>
-            <p>Check the performance of your class</p>
-
-            <div class="charts">
-
-                <div class="chart-card">
-                    <h3>Subject-wise Average</h3>
-                    <canvas id="subjectChart"></canvas>
-                </div>
-
-                <div class="chart-card">
-                    <h3>Grade Distribution</h3>
-                    <canvas id="gradeChart"></canvas>
-                </div>
-
-            </div>
-
-            <div class="charts">
-
-                <div class="chart-card">
-                    <h3>Subject Analysis</h3>
-                    <div id="subjectAnalysis"></div>
-                </div>
-
-                <div class="chart-card">
-                    <h3>Study Recommendations</h3>
-                    <div id="studyRecommendations"></div>
-                </div>
-
-            </div>
-
-        </section>
-
-        <section id="leaderboard" class="section">
-
-            <h2>Student Leaderboard</h2>
-            <p>Top students in the class</p>
-
-            <div id="leaderboardList"></div>
-
-        </section>
-
-    </div>
-
-    <div class="modal" id="studentModal">
-
-        <div class="modal-content">
-
-            <span class="close" onclick="closeForm()">×</span>
-
-            <h2 id="formTitle">Add Student</h2>
-
-            <form id="studentForm">
-
-                <label>Student Name</label>
-                <input type="text" id="studentName" required>
-
-                <label>Maths Marks</label>
-                <input type="number" id="maths" min="0" max="100" required>
-
-                <label>Science Marks</label>
-                <input type="number" id="science" min="0" max="100" required>
-
-                <label>English Marks</label>
-                <input type="number" id="english" min="0" max="100" required>
-
-                <label>Computer Marks</label>
-                <input type="number" id="computer" min="0" max="100" required>
-
-                <label>Daily Study Hours</label>
-                <input type="number" id="studyHours" min="0" max="24" step="0.5" required>
-
-                <button type="submit" class="save-btn">Save Student</button>
-
-            </form>
-
         </div>
+        <span>Student Project</span>
+    </header>
 
-    </div>
+    <main class="container">
+
+        <section class="welcome">
+            <div>
+                <p class="eyebrow">CLASS OVERVIEW</p>
+                <h2>Welcome to your Student Dashboard</h2>
+                <p>Import student records to view marks, attendance and class performance.</p>
+            </div>
+            <div class="welcome-side">Academic<br>Performance</div>
+        </section>
+
+        <section class="panel">
+            <h2>Upload Student Data</h2>
+            <p class="muted">Choose your student.csv file to import student records.</p>
+
+            <div class="upload-row">
+                <input type="file" id="csvFile" accept=".csv">
+                <button id="importButton" class="button primary">Import Students</button>
+            </div>
+
+            <p id="uploadMessage" class="message">No file imported yet.</p>
+        </section>
+
+        <section id="dashboard" class="hidden">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">CLASS SUMMARY</p>
+                    <h2>Performance Overview</h2>
+                </div>
+                <button id="exportButton" class="button secondary">Export Results CSV</button>
+            </div>
+
+            <div class="stats-grid">
+                <article class="stat-card">
+                    <span>Total Students</span>
+                    <strong id="totalStudents">0</strong>
+                    <small>Students in this class</small>
+                </article>
+
+                <article class="stat-card">
+                    <span>Class Average</span>
+                    <strong id="classAverage">0%</strong>
+                    <small>Average of all subjects</small>
+                </article>
+
+                <article class="stat-card">
+                    <span>Passed Students</span>
+                    <strong id="passedStudents">0</strong>
+                    <small>Meeting pass conditions</small>
+                </article>
+
+                <article class="stat-card">
+                    <span>Failed Students</span>
+                    <strong id="failedStudents">0</strong>
+                    <small>Need improvement</small>
+                </article>
+
+                <article class="stat-card">
+                    <span>Class Topper</span>
+                    <strong id="topperName">-</strong>
+                    <small id="topperAverage">Highest average</small>
+                </article>
+            </div>
+
+            <div class="content-grid">
+
+                <section class="panel">
+                    <p class="eyebrow">SUBJECT PERFORMANCE</p>
+                    <h3>Subject Averages</h3>
+                    <div id="subjectChart" class="bar-chart"></div>
+                </section>
+
+                <section class="panel">
+                    <p class="eyebrow">STUDENT SUPPORT</p>
+                    <h3>Needs Improvement</h3>
+                    <div id="improvementList"></div>
+                </section>
+
+            </div>
+
+            <section class="panel">
+                <div class="section-heading table-heading">
+                    <div>
+                        <p class="eyebrow">STUDENT RECORDS</p>
+                        <h2>All Students</h2>
+                    </div>
+
+                    <div class="controls">
+                        <input id="searchInput" type="search" placeholder="Search student">
+                        <select id="statusFilter">
+                            <option value="all">All Students</option>
+                            <option value="Pass">Passed</option>
+                            <option value="Fail">Failed</option>
+                            <option value="low">Low Attendance</option>
+                        </select>
+
+                        <select id="sortSelect">
+                            <option value="roll">Sort by Roll Number</option>
+                            <option value="high">Highest Average</option>
+                            <option value="low">Lowest Average</option>
+                            <option value="name">Student Name</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No.</th>
+                                <th>Student Name</th>
+                                <th>Attendance</th>
+                                <th>Total Marks</th>
+                                <th>Average</th>
+                                <th>Grade</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTable"></tbody>
+                    </table>
+                </div>
+
+                <p id="recordCount" class="muted"></p>
+            </section>
+
+            <section class="panel">
+                <p class="eyebrow">STUDENT DETAILS</p>
+                <h2>View Individual Result</h2>
+
+                <div class="detail-search">
+                    <input id="rollSearch" type="number" placeholder="Enter roll number">
+                    <button id="findButton" class="button primary">Find Student</button>
+                </div>
+
+                <div id="studentDetails" class="details-box">
+                    Enter a roll number to view student details.
+                </div>
+            </section>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Student Grade Calculator | Student Project
+    </footer>
 
     <script src="script.js"></script>
 
