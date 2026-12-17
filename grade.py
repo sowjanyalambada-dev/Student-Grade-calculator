@@ -271,7 +271,7 @@ def scholarship_eligibility():
     for roll, student in students.items():
         result = get_result(student)
 
-        if result["average"] >= 85 and student["attendance"] >= 90 and result["status"] == "Pass":
+        if result["average"] >= 80 and student["attendance"] >= 75 and result["status"] == "Pass":
             print(student["name"], "-", roll, "- Eligible")
             found = True
 
@@ -419,7 +419,7 @@ def attendance_shortage_report():
     found = False
 
     for roll, student in students.items():
-        if student["attendance"] < 75:
+        if student["attendance"] < 60:
             print(student["name"], "-", student["attendance"], "%")
             found = True
 
